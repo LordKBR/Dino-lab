@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DINO LAB — Explorando o Mundo Pré-Histórico</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ===== Tokens e tema ===== */
+:root{--floresta:#14251D;--musgo:#526B4D;--bege:#E8DFC9;--terra:#A9501F;--fundo:var(--bege);--texto:var(--floresta);--card:#F4EEDF;--suave:#46554A;--linha:#14251d26}
+[data-theme=dark]{--fundo:var(--floresta);--texto:var(--bege);--card:#1D3328;--suave:#B9C2AE;--linha:#e8dfc926;--terra:#E08A52}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--fundo);color:var(--texto);font:400 16px/1.65 Manrope,system-ui,sans-serif;transition:background .3s,color .3s}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.1}
+h2{font-size:clamp(1.9rem,4vw,3rem);margin-bottom:8px}
+h3{font-size:1.4rem}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--terra);outline-offset:3px}
+.wrap{width:min(1140px,92%);margin:auto}
+section{padding:80px 0}
+.sub{color:var(--suave);max-width:60ch;margin-bottom:32px}
+svg.lucide{width:19px;height:19px;flex:none}
+/* ===== Cabeçalho ===== */
+header{position:sticky;top:0;z-index:20;background:var(--fundo);border-bottom:1px solid var(--linha)}
+header .wrap{display:flex;align-items:center;gap:16px;height:70px}
+.logo{display:flex;align-items:center;gap:8px;font:700 1.35rem Fraunces,Georgia,serif;text-decoration:none;margin-right:auto}
+nav{display:flex;gap:4px}
+nav a{text-decoration:none;padding:8px 14px;border-radius:30px;font-weight:600}
+nav a:hover,nav a.on{background:var(--musgo);color:#fff}
+.icon{display:grid;place-items:center;min-width:42px;height:42px;border:1px solid var(--linha);border-radius:50%;background:none}
+#menu{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border:0;border-radius:30px;background:#A9501F;color:#fff;font-weight:800;text-decoration:none;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+/* ===== Hero com estratos geológicos ===== */
+.hero{background:var(--floresta);color:var(--bege);position:relative;overflow:hidden;padding:72px 0 110px}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(ellipse at 90% -20%,transparent 0 38px,#e8dfc90c 39px 41px)}
+.hero::after{content:"";position:absolute;bottom:0;left:0;right:0;height:34px;background:linear-gradient(#526B4D 0 33%,#A9501F 0 55%,var(--fundo) 0)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}
+h1{font-size:clamp(2.6rem,6.5vw,5rem);margin-bottom:22px}
+.hero p{max-width:50ch;margin-bottom:28px}
+.photo{position:relative;background:var(--musgo);display:grid;place-items:center;overflow:hidden;aspect-ratio:4/3}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo>span{padding:16px;text-align:center;color:#E8DFC9;font-size:.85rem}
+.hero .photo{border-radius:220px 220px 24px 24px;aspect-ratio:4/4.3}
+.credit{font-size:.7rem;opacity:.75;overflow-wrap:anywhere}
+.find{display:flex;gap:14px;margin-top:34px;padding:16px;border:1px dashed #e8dfc955;border-radius:18px;max-width:460px;font-size:.88rem}
+.find svg.lucide{width:28px;height:28px;color:#E08A52}
+/* ===== Ferramentas e cartões ===== */
+.tools{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin-bottom:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:9px 18px;border-radius:30px;border:1px solid var(--linha);background:var(--card);font-weight:600}
+.chip[aria-pressed=true]{background:var(--musgo);color:#fff}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--linha);border-radius:30px;padding:8px 16px;flex:0 1 320px;min-width:230px}
+.search input{border:0;background:none;width:100%;outline:none}
+.search:focus-within{outline:3px solid var(--terra)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px;margin-top:20px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--linha);border-radius:24px;overflow:hidden}
+.card .body{padding:20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card em{color:var(--suave)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.9rem}
+dt{color:var(--suave)}dd{font-weight:600}
+.card .btn{margin-top:auto}
+.empty{text-align:center;padding:40px}
+/* ===== Linha do tempo ===== */
+.time{display:grid;grid-template-columns:repeat(3,1fr);border-radius:24px;overflow:hidden}
+.era{padding:28px;color:#fff;background:#8F451C}
+.era:nth-child(2){background:#526B4D}.era:nth-child(3){background:#14251D}
+.era b{display:block;margin:6px 0 14px;font-size:.9rem}
+.era button{margin:14px 6px 0 0;background:none;border:1px solid #fff8;color:#fff;border-radius:20px;padding:5px 12px}
+/* ===== Curiosidades ===== */
+.fact{min-height:200px;text-align:left;padding:24px;border-radius:24px;border:1px solid var(--linha);background:var(--card);display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.fact[aria-expanded=true]{background:var(--musgo);color:#fff}
+.fact p{display:none}.fact[aria-expanded=true] p{display:block}
+.fact small{font-weight:800}
+/* ===== Modal, rodapé e aviso ===== */
+dialog{margin:auto;width:min(680px,94%);max-height:90vh;border:0;border-radius:24px;background:var(--card);color:var(--texto);overflow:auto}
+dialog::backdrop{background:#07100cbb}
+dialog .body{padding:24px;display:grid;gap:14px}
+dialog ul{padding-left:20px}
+#close{position:absolute;right:12px;top:12px;z-index:2;background:var(--card)}
+footer{background:var(--floresta);color:var(--bege);padding:44px 0;border-top:8px solid #A9501F}
+footer .logo{margin-bottom:8px}
+#toast{position:fixed;bottom:20px;left:50%;translate:-50% 0;background:#14251D;color:#fff;border:1px solid #E08A52;border-radius:30px;padding:10px 20px;z-index:40;opacity:0;pointer-events:none;transition:opacity .3s;width:max-content;max-width:92%}
+#toast.show{opacity:1}
+/* ===== Animação de entrada ===== */
+.js .reveal{opacity:0;transform:translateY(18px);transition:.6s}
+.js .reveal.in{opacity:1;transform:none}
+@media(max-width:800px){
+ #menu{display:grid}
+ nav{display:none;position:absolute;top:70px;left:0;right:0;flex-direction:column;background:var(--fundo);padding:12px 4%;border-bottom:1px solid var(--linha)}
+ nav.open{display:flex}
+ .hero .wrap,.time{grid-template-columns:1fr}
+ section{padding:56px 0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <a class="logo" href="#inicio"><i data-lucide="bone"></i>DINO LAB</a>
+  <nav id="nav" aria-label="Principal">
+   <a href="#inicio">Início</a><a href="#especies">Espécies</a><a href="#periodos">Períodos</a><a href="#curiosidades">Curiosidades</a>
+  </nav>
+  <button class="icon" id="theme" aria-label="Alternar tema claro e escuro"><i data-lucide="sun-moon"></i></button>
+  <button class="icon" id="menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav"><i data-lucide="menu"></i></button>
+ </div>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+ <div class="wrap">
+  <div>
+   <h1>O passado nunca esteve tão vivo.</h1>
+   <p>Entre no museu digital do DINO LAB e conheça gigantes de pescoço longo, caçadores emplumados e os segredos que as rochas guardaram por milhões de anos.</p>
+   <a class="btn" href="#especies">Explorar espécies <i data-lucide="arrow-down"></i></a>
+   <div class="find"><i data-lucide="microscope"></i><div><strong>Descoberta científica: penas confirmadas</strong><br>Em 2007, pesquisadores descreveram no braço de um <i>Velociraptor</i> as marcas onde penas se fixavam.</div></div>
+  </div>
+  <div>
+   <div class="photo" data-img="trex"><span>Carregando imagem do T. rex…</span></div>
+   <p class="credit" data-credit="trex"></p>
+  </div>
+ </div>
+</section>
+
+<section id="especies">
+ <div class="wrap">
+  <h2>Espécies em destaque</h2>
+  <p class="sub">Seis habitantes da Era Mesozoica. Busque por nome, período ou região e filtre pela alimentação.</p>
+  <div class="tools">
+   <div class="chips" role="group" aria-label="Filtrar por alimentação">
+    <button class="chip" data-filter="todos" aria-pressed="true">Todos</button>
+    <button class="chip" data-filter="Carnívoro" aria-pressed="false">Carnívoros</button>
+    <button class="chip" data-filter="Herbívoro" aria-pressed="false">Herbívoros</button>
+   </div>
+   <label class="search"><i data-lucide="search"></i><input id="q" type="search" placeholder="Pesquisar espécie" aria-label="Pesquisar espécie"></label>
+  </div>
+  <p id="count" aria-live="polite"></p>
+  <div class="grid" id="cards"></div>
+  <div class="empty" id="empty" hidden><p>Nenhuma espécie encontrada. Tente outro nome ou limpe a busca.</p><br><button class="btn" id="reset">Limpar busca e filtros</button></div>
+ </div>
+</section>
+
+<section id="periodos">
+ <div class="wrap reveal">
+  <h2>Linha do tempo</h2>
+  <p class="sub">A Era Mesozoica durou cerca de 186 milhões de anos e se divide em três períodos.</p>
+  <div class="time">
+   <article class="era"><h3>Triássico</h3><b>252 a 201 milhões de anos atrás</b><p>A vida se recupera da maior extinção já registrada. Os continentes formam a Pangeia e surgem os primeiros dinossauros, ainda pequenos diante de outros répteis. O sul do Brasil guarda alguns dos mais antigos, como o <i>Staurikosaurus</i>.</p></article>
+   <article class="era"><h3>Jurássico</h3><b>201 a 145 milhões de anos atrás</b><p>A Pangeia se fragmenta, o clima é quente e as florestas de coníferas se espalham. Saurópodes gigantes dominam a paisagem e aparecem as primeiras aves.</p><button data-open="brachio">Brachiosaurus</button><button data-open="stego">Stegosaurus</button></article>
+   <article class="era"><h3>Cretáceo</h3><b>145 a 66 milhões de anos atrás</b><p>As plantas com flores se diversificam e os continentes se afastam. O período termina com o impacto de um asteroide e a extinção dos dinossauros não avianos.</p><button data-open="trex">T. rex</button><button data-open="trice">Triceratops</button><button data-open="veloci">Velociraptor</button><button data-open="spino">Spinosaurus</button></article>
+  </div>
+ </div>
+</section>
+
+<section id="curiosidades">
+ <div class="wrap reveal">
+  <h2>Curiosidades</h2>
+  <p class="sub">Toque em um cartão para revelar a resposta.</p>
+  <div class="grid" id="facts"></div>
+ </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+ <p class="logo">DINO LAB</p>
+ <p>Uma viagem por milhões de anos de história.</p>
+ <p class="credit">Museu digital fictício. Medidas são estimativas. Imagens da Wikimedia Commons, com autoria e licença indicadas junto a cada uma (recortadas para o layout).</p>
+</div></footer>
+
+<dialog id="modal" aria-labelledby="mtitle">
+ <button class="icon" id="close" aria-label="Fechar">✕</button>
+ <div id="mcontent"></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+<script>
+/* ===== Dados ===== */
+const dinos=[
+{id:"trex",wiki:"Tyrannosaurus",nome:"Tyrannosaurus rex",per:"Cretáceo Superior (68–66 Ma)",dieta:"Carnívoro",tam:"12 m · cerca de 8 t",local:"América do Norte",desc:"Um dos maiores predadores terrestres, com crânio robusto e uma das mordidas mais fortes já estimadas.",fatos:["Os dentes, com a raiz, podiam passar de 30 cm.","Tinha visão binocular e olfato apurado.","Os braços eram curtos, mas musculosos, com dois dedos."]},
+{id:"trice",wiki:"Triceratops",nome:"Triceratops horridus",per:"Cretáceo Superior (68–66 Ma)",dieta:"Herbívoro",tam:"8 a 9 m · 6 a 9 t",local:"América do Norte",desc:"Quadrúpede com três chifres e um grande escudo ósseo no pescoço.",fatos:["O bico cortava vegetação resistente.","Baterias de dentes eram repostas continuamente.","Há ossos com marcas de mordida de T. rex."]},
+{id:"veloci",wiki:"Velociraptor",nome:"Velociraptor mongoliensis",per:"Cretáceo Superior (75–71 Ma)",dieta:"Carnívoro",tam:"2 m · cerca de 15 kg",local:"Mongólia e China",desc:"Pequeno e emplumado, bem diferente da versão do cinema: tinha o porte aproximado de um peru.",fatos:["Levava uma garra curva em cada pé.","A cauda rígida ajudava no equilíbrio.","Um fóssil famoso o preserva em luta com um Protoceratops."]},
+{id:"brachio",wiki:"Brachiosaurus",nome:"Brachiosaurus altithorax",per:"Jurássico Superior (154–150 Ma)",dieta:"Herbívoro",tam:"22 m · 30 a 50 t",local:"América do Norte",desc:"Saurópode de pescoço longo com as patas dianteiras maiores que as traseiras.",fatos:["Alcançava a copa de árvores altas.","O nome significa “lagarto-braço”.","Engolia o alimento quase sem mastigar."]},
+{id:"stego",wiki:"Stegosaurus",nome:"Stegosaurus stenops",per:"Jurássico Superior (155–145 Ma)",dieta:"Herbívoro",tam:"9 m · cerca de 5 t",local:"América do Norte e Europa (gênero)",desc:"Reconhecido pelas placas no dorso e pelos quatro espinhos na cauda.",fatos:["O conjunto de espinhos é apelidado de thagomizer.","As placas provavelmente serviam para exibição.","O cérebro era muito pequeno para o tamanho do corpo."]},
+{id:"spino",wiki:"Spinosaurus",nome:"Spinosaurus aegyptiacus",per:"Cretáceo (cerca de 100–94 Ma)",dieta:"Carnívoro",tam:"14 m · cerca de 7 t",local:"Norte da África",desc:"Predador de focinho longo e “vela” nas costas, que se alimentava principalmente de peixes.",fatos:["Os dentes cônicos ajudavam a segurar presas escorregadias.","Cientistas ainda debatem o quanto ele nadava.","Os primeiros fósseis descritos foram destruídos na Segunda Guerra."]}
+];
+const curiosidades=[
+["As aves são dinossauros?","Sim. Elas descendem de terópodes, o mesmo grande grupo do T. rex e do Velociraptor."],
+["T. rex está mais perto de nós ou do Stegosaurus?","De nós. Cerca de 66 milhões de anos nos separam do T. rex, e uns 80 milhões o separavam do Stegosaurus."],
+["Pterossauros eram dinossauros?","Não. Eram répteis voadores aparentados. Plesiossauros e mosassauros, marinhos, também não eram."],
+["O que um coprólito revela?","É fezes fossilizadas. Fragmentos preservados nele dão pistas sobre a dieta do animal."]
+];
+
+/* ===== Utilitários ===== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const norm=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const icons=()=>window.lucide&&lucide.createIcons();
+let timer;
+function toast(msg){const t=$("#toast");($("#modal").open?$("#modal"):document.body).append(t);t.textContent=msg;t.classList.add("show");clearTimeout(timer);timer=setTimeout(()=>t.classList.remove("show"),2500)}
+const ficha=d=>`<dl><dt>Período</dt><dd>${d.per}</dd><dt>Alimentação</dt><dd>${d.dieta}</dd><dt>Tamanho</dt><dd>${d.tam}</dd></dl>`;
+
+/* ===== Cartões e curiosidades ===== */
+$("#cards").innerHTML=dinos.map(d=>`<article class="card reveal" data-id="${d.id}">
+<div class="photo" data-img="${d.id}"><span>Carregando imagem de ${d.nome}…</span></div>
+<div class="body"><p class="credit" data-credit="${d.id}"></p><h3><i>${d.nome}</i></h3>${ficha(d)}
+<button class="btn" data-open="${d.id}">Conhecer mais</button></div></article>`).join("");
+$("#facts").innerHTML=curiosidades.map(([p,r])=>`<button class="fact" aria-expanded="false"><h3>${p}</h3><p>${r}</p><small>Ver resposta</small></button>`).join("");
+$$(".fact").forEach(b=>b.onclick=()=>{const aberto=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",aberto);b.querySelector("small").textContent=aberto?"Ocultar resposta":"Ver resposta"});
+
+/* ===== Pesquisa e filtros ===== */
+let filtro="todos";
+function aplicar(){
+ const q=norm($("#q").value.trim());let n=0;
+ dinos.forEach(d=>{const ok=(filtro==="todos"||d.dieta===filtro)&&norm([d.nome,d.per,d.local,d.dieta].join(" ")).includes(q);
+  const c=$(`.card[data-id="${d.id}"]`);c.hidden=!ok;c.style.display=ok?"":"none";if(ok){n++;c.classList.add("in")}});
+ $("#count").textContent=n===1?"1 espécie encontrada":`${n} espécies encontradas`;
+ $("#empty").hidden=n>0;
+}
+$("#q").oninput=aplicar;
+function filtrar(f){filtro=f;$$(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.filter===f));aplicar()}
+$$(".chip").forEach(c=>c.onclick=()=>{filtrar(c.dataset.filter);toast("Filtro aplicado: "+c.textContent)});
+$("#reset").onclick=()=>{$("#q").value="";filtrar("todos");toast("Busca e filtros limpos")};
+
+/* ===== Enciclopédia (modal) ===== */
+const modal=$("#modal");
+function abrir(id){
+ const d=dinos.find(x=>x.id===id);
+ $("#mcontent").innerHTML=`<div class="photo">${d.img?`<img src="${d.img}" alt="${d.nome}">`:"<span>Imagem indisponível no momento</span>"}</div>
+ <div class="body"><p class="credit">${d.credito||""}</p><h2 id="mtitle"><i>${d.nome}</i></h2><p>${d.desc}</p>${ficha(d)}
+ <p><strong>Onde viveu:</strong> ${d.local}</p><h3>Características e curiosidades</h3><ul>${d.fatos.map(f=>`<li>${f}</li>`).join("")}</ul></div>`;
+ modal.showModal();modal.scrollTop=0;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)abrir(b.dataset.open)});
+$("#close").onclick=()=>modal.close();
+modal.onclick=e=>{if(e.target===modal)modal.close()};
+
+/* ===== Tema e menu ===== */
+function tema(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("dino-tema",t)}catch(e){}}
+let salvo;try{salvo=localStorage.getItem("dino-tema")}catch(e){}
+tema(salvo||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+$("#theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";tema(t);toast(t==="dark"?"Tema escuro ativado":"Tema claro ativado")};
+function menu(abrirMenu){$("#nav").classList.toggle("open",abrirMenu);$("#menu").setAttribute("aria-expanded",abrirMenu);$("#menu").setAttribute("aria-label",abrirMenu?"Fechar menu":"Abrir menu")}
+$("#menu").onclick=()=>menu(!$("#nav").classList.contains("open"));
+$$("#nav a").forEach(a=>a.onclick=()=>menu(false));
+addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)});
+
+/* ===== Entrada animada e seção ativa ===== */
+if("IntersectionObserver" in window){
+ document.documentElement.classList.add("js");
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
+ $$(".reveal").forEach(el=>io.observe(el));
+ const ativo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$("#nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+e.target.id))}),{rootMargin:"-40% 0px -55%"});
+ $$("main section").forEach(s=>ativo.observe(s));
+}
+
+/* ===== Imagens: Wikipedia + créditos da Wikimedia Commons ===== */
+const texto=h=>new DOMParser().parseFromString(h||"","text/html").body.textContent.trim();
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(host,params){
+ const r=await fetch(`https://${host}/w/api.php?`+new URLSearchParams({action:"query",format:"json",origin:"*",...params}));
+ if(!r.ok)throw new Error(r.status);
+ return Object.values((await r.json()).query.pages);
+}
+function falha(d){$$(`[data-img="${d.id}"] span`).forEach(s=>s.textContent=d.nome+": imagem indisponível. Verifique sua conexão.")}
+async function imagens(){
+ try{
+  const pages=await api("en.wikipedia.org",{prop:"pageimages",piprop:"thumbnail|name",pithumbsize:960,pilicense:"free",titles:dinos.map(d=>d.wiki).join("|")});
+  await Promise.all(dinos.map(async d=>{
+   const p=pages.find(x=>x.title===d.wiki);
+   if(!p||!p.thumbnail)return falha(d);
+   /* A imagem só é exibida quando o crédito pode ser mostrado */
+   try{
+    const [f]=await api("commons.wikimedia.org",{prop:"imageinfo",iiprop:"extmetadata|url",titles:"File:"+p.pageimage});
+    const i=f.imageinfo[0],m=i.extmetadata;
+    d.img=p.thumbnail.source;
+    d.credito=`Foto/ilustração: ${esc(texto(m.Artist?.value)||"autor na página do arquivo")} · ${esc(texto(m.LicenseShortName?.value)||"licença na página do arquivo")} · <a href="${esc(i.descriptionurl)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
+    $$(`[data-img="${d.id}"]`).forEach(el=>{const img=new Image();img.alt=d.nome;img.onerror=()=>{img.remove();falha(d)};img.src=d.img;el.append(img)});
+    $$(`[data-credit="${d.id}"]`).forEach(el=>el.innerHTML=d.credito);
+   }catch(e){falha(d)}
+  }));
+ }catch(e){dinos.forEach(falha);toast("Não foi possível carregar as imagens. Verifique a conexão.")}
+}
+icons();aplicar();imagens();
+</script>
+</body>
+</html>
